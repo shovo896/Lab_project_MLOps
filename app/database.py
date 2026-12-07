@@ -21,3 +21,5 @@ engine = create_engine(f"postgresql://{POSTGRES_USER}:{POSTGRES_PASSWORD}@{POSTG
 
 # Create a session
 Session = sessionmaker(bind=engine,autocommit=False, autoflush=False, future=True)
+
+
