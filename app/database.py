@@ -17,4 +17,7 @@ class Base(declarative_base()):
 
 
 #create database engine 
-engine = create_engine(f"postgresql://{POSTGRES_USER}:{POSTGRES_PASSWORD}@{POSTGRES_HOST}/{POSTGRES_DB}", echo=True)
+engine = create_engine(f"postgresql://{POSTGRES_USER}:{POSTGRES_PASSWORD}@{POSTGRES_HOST}/{POSTGRES_DB}", echo=True,future=True)
+
+# Create a session
+Session = sessionmaker(bind=engine,autocommit=False, autoflush=False, future=True)
