@@ -42,7 +42,7 @@ def create_user(user: UserCreate, db: Session = Depends(get_db)):
     new_user = User(
         username=user.username,
         email=user.email,
-        password_hash=user.password  # In a real application, you should hash the password before storing it
+        password_hash=user.password  # do hash 
     )
     
     # Add the new user to the database
@@ -51,6 +51,33 @@ def create_user(user: UserCreate, db: Session = Depends(get_db)):
     db.refresh(new_user)
     
     return new_user
+
+
+
+
+#read : Get all users 
+@app.get("/users/", response_model=list[UserCreate], tags=["Users"])
+def list_users(db: Session = Depends(get_db)):
+    return db.query(User).all()
+
+
+@app.get("/users/{user_id}",response_model=UserCreate, tags=["Users"])
+def list_users(user_id: int, db: Session = Depends(get_db)):
+    user = db.query(User).filter(User.id == user_id).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    return user
+
+
+
+
+
+
+
+
+
+
+
 
 
 
