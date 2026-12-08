@@ -125,6 +125,19 @@ def update_user(user_id: int, user_update: UserUpdate, db: Session = Depends(get
     
     return user
 
+#delete user 
+@app.delete("/users/{user_id}", response_model=UserCreate, tags=["Users"],status_code=204)
+def delete_user(user_id: int, db: Session = Depends(get_db)):
+    user = db.query(User).filter(User.id == user_id).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    db.delete(user)
+    db.commit()
+    
+    return user
+
+
 
 
 
