@@ -70,6 +70,15 @@ def list_users(user_id: int, db: Session = Depends(get_db)):
 
 
 
+@app.put("/users/{user_id}", response_model=UserCreate, tags=["Users"])
+def get_user(user_id:int ,db:Sesssion=Depends(get_db)):
+    user = db.get(User).filter(User.id == user_id).first()
+    if not user:  
+        raise HTTPException(status_code=404, detail="User not found")
+    return user
+
+
+
 
 
 
