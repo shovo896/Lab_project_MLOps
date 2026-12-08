@@ -13,3 +13,4 @@ from .schemas import UserCreate
 load_dotenv()
 
 app=FastAPI(title="MLOps CRUD Application", description="A simple CRUD application for MLOps project", version="1.0.0")
+
