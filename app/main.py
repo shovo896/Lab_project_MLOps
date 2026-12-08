@@ -80,6 +80,27 @@ def get_user(user_id:int ,db:Sesssion=Depends(get_db)):
 
 
 
+##update user 
+@app.put("/users/{user_id}", response_model=UserCreate, tags=["Users"])
+def update_user(user_id: int, user_update: UserCreate, db: Session = Depends(get_db)):
+    user = db.query(User).filter(User.id == user_id).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    # Update the user's attributes
+    user.username = user_update.username
+    user.email = user_update.email
+    user.password_hash = user_update.password  # do hash 
+    
+    db.commit()
+    db.refresh(user)
+    
+    return user
+
+
+
+
+
 
 
 
