@@ -14,3 +14,20 @@ load_dotenv()
 
 app=FastAPI(title="MLOps CRUD Application", description="A simple CRUD application for MLOps project", version="1.0.0")
 
+#dependency to get the database session 
+def get_db(): 
+    db=Session()
+    try: 
+        yield db 
+    finally: 
+        db.close()
+        
+        
+        
+        
+#health check endpoint 
+@app.get("/health", tags=["Health Check"])
+def health_check():
+    return {"status": "ok"}
+
+
