@@ -22,3 +22,8 @@ class User(Base):
         UniqueConstraint('username', name='uq_username'),
         UniqueConstraint('email', name='uq_email'),
     )
+    
+    def __repr__(self):
+        """string representation of the User object"""
+        return f"<User(id={self.id}, username='{self.username}', email='{self.email}')>"
+    
