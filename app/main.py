@@ -31,3 +31,25 @@ def health_check():
     return {"status": "ok"}
 
 
+@app.post("/users/", response_model=UserCreate, tags=["Users"])
+def create_user(user: UserCreate, db: Session = Depends(get_db)):
+    # Check if the username or email already exists
+    existing_user = db.query(User).filter((User.username == user.username) | (User.email == user.email)).first()
+    if existing_user:
+        raise HTTPException(status_code=400, detail="Username or email already exists")
+    
+    # Create a new User instance
+    new_user = User(
+        username=user.username,
+        email=user.email,
+        password_hash=user.password  # In a real application, you should hash the password before storing it
+    )
+    
+    # Add the new user to the database
+    db.add(new_user)
+    db.commit()
+    db.refresh(new_user)
+    
+    return new_user
+
+
