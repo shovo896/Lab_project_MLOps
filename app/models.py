@@ -15,3 +15,10 @@ class User(Base):
     
     # Relationship to the Post model
     posts = relationship("Post", back_populates="author")
+    
+    
+    
+    __table_args__ = (
+        UniqueConstraint('username', name='uq_username'),
+        UniqueConstraint('email', name='uq_email'),
+    )
