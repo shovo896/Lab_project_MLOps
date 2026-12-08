@@ -8,7 +8,7 @@ from app.database import Session, engine, Base
 from app.models import User
 from .database import Session, engine, Base
 from .models import User 
-from .schemas import UserCreate 
+from .schemas import UserCreate ,UserResponse, UserUpdate 
 
 load_dotenv()
 
@@ -97,6 +97,27 @@ def update_user(user_id: int, user_update: UserCreate, db: Session = Depends(get
     
     return user
 
+
+
+#update user 
+@app.put("/users/{user_id}", response_model=UserCreate, tags=["Users"])
+def update_user(user_id: int, user_update: UserUpdate, db: Session = Depends(get_db)):
+    user = db.query(User).filter(User.id == user_id).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    # Update the user's attributes if provided
+    if user_update.username is not None:
+        user.username = user_update.username
+    if user_update.email is not None:
+        user.email = user_update.email
+    if user_update.password is not None:
+        user.password_hash = user_update.password  # do hash 
+    
+    db.commit()
+    db.refresh(user)
+    
+    return user
 
 
 
