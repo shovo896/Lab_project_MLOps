@@ -117,6 +117,8 @@ def update_user(user_id: int, user_update: UserUpdate, db: Session = Depends(get
         user.email = user_update.email
     if user_update.password is not None:
         user.password_hash = user_update.password  # do hash 
+        
+    db.add(user)
     
     db.commit()
     db.refresh(user)
