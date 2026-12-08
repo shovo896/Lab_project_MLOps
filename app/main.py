@@ -105,6 +105,10 @@ def update_user(user_id: int, user_update: UserUpdate, db: Session = Depends(get
     user = db.query(User).filter(User.id == user_id).first()
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
+    #not email or username is provided
+    if user_update.username is None and user_update.email is None and user_update.password is None:
+        raise HTTPException(status_code=400, detail="No update fields provided")
+    
     
     # Update the user's attributes if provided
     if user_update.username is not None:
