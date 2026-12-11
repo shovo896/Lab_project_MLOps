@@ -1,6 +1,7 @@
 ##CRUD application for MLOps project
 
 import hashlib
+import os
 from contextlib import asynccontextmanager
 
 from dotenv import load_dotenv
