@@ -1,25 +1,40 @@
 import os
-from dotenv import load_dotenv 
-from sqlalchemy import create_engine 
-from sqlalchemy.orm import sessionmaker, declarative_base 
 
-load_dotenv() 
-POSTGRES_DB = os.getenv("POSTGRES_DB")
+from dotenv import load_dotenv
+from sqlalchemy import URL, create_engine
+from sqlalchemy.orm import declarative_base, sessionmaker
 
-POSTGRES_USER = os.getenv("POSTGRES_USER")
-POSTGRES_PASSWORD = os.getenv("POSTGRES_PASSWORD")
-POSTGRES_HOST = os.getenv("POSTGRES_HOST")
-POSTGRES_PORT = os.getenv("POSTGRES_PORT")
+load_dotenv()
 
-#base class
+
+def get_database_url() -> str | URL:
+    """Use DATABASE_URL when configured, otherwise build a PostgreSQL URL."""
+    configured_url = os.getenv("DATABASE_URL")
+    if configured_url:
+        return configured_url
+
+    return URL.create(
+        drivername="postgresql+psycopg2",
+        username=os.getenv("POSTGRES_USER", "mlops_user"),
+        password=os.getenv("POSTGRES_PASSWORD", ""),
+        host=os.getenv("POSTGRES_HOST", "localhost"),
+        port=int(os.getenv("POSTGRES_PORT", "5432")),
+        database=os.getenv("POSTGRES_DB", "mlops_db"),
+    )
+
+
+# Base class for ORM models.
 Base = declarative_base()
 
+# Engine creation is lazy: importing the FastAPI application does not connect
+# to PostgreSQL.
+url = get_database_url()
+engine_options: dict = {"future": True, "pool_pre_ping": True}
+if str(url).startswith("sqlite"):
+    engine_options["connect_args"] = {"check_same_thread": False}
+engine = create_engine(url, **engine_options)
 
-
-#create database engine 
-engine = create_engine(f"postgresql://{POSTGRES_USER}:{POSTGRES_PASSWORD}@{POSTGRES_HOST}/{POSTGRES_DB}", echo=True,future=True)
-
-# Create a session
-Session = sessionmaker(bind=engine,autocommit=False, autoflush=False, future=True)
+# Request-scoped sessions are created by get_db in main.py.
+SessionLocal = sessionmaker(bind=engine, autocommit=False, autoflush=False, future=True)
 
 

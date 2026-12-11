@@ -1,25 +1,30 @@
 ##CRUD application for MLOps project
 
-import os
 import hashlib
+from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Depends, HTTPException
 from dotenv import load_dotenv
+from fastapi import Depends, FastAPI, HTTPException
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from .database import Session, engine, Base
+from .database import Base, SessionLocal, engine
 from .models import User
 from .schemas import UserCreate, UserResponse, UserUpdate
 
 load_dotenv()
 
-# Create database tables if they do not exist
-Base.metadata.create_all(bind=engine)
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    """Create development tables only after the application starts."""
+    Base.metadata.create_all(bind=engine)
+    yield
 
 app = FastAPI(
     title="MLOps CRUD Application",
     description="A simple CRUD application for MLOps project",
     version="1.0.0",
+    lifespan=lifespan,
 )
 
 
@@ -32,7 +37,7 @@ def hash_password(password: str) -> str:
 
 #dependency to get the database session
 def get_db():
-    db = Session()
+    db = SessionLocal()
     try:
         yield db
     finally:
@@ -61,7 +66,11 @@ def create_user(user: UserCreate, db: Session = Depends(get_db)):
 
     # Add the new user to the database
     db.add(new_user)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=400, detail="Username or email already exists")
     db.refresh(new_user)
 
     return new_user
@@ -100,7 +109,11 @@ def update_user(user_id: int, user_update: UserUpdate, db: Session = Depends(get
     if user_update.password is not None:
         user.password_hash = hash_password(user_update.password)
 
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=400, detail="Username or email already exists")
     db.refresh(user)
 
     return user
