@@ -1,8 +1,7 @@
 from sqlalchemy import Column, Integer, String, DateTime,UniqueConstraint, ForeignKey
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
-from app.database import Base   
-from  .database import Base
+from app.database import Base
 
 class User(Base): 
     __tablename__ = "users"
@@ -13,8 +12,8 @@ class User(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     
-    # Relationship to the Post model
-    posts = relationship("Post", back_populates="author")
+    # Relationship to the Post model (uncomment when the Post model exists)
+    # posts = relationship("Post", back_populates="author")
     
     
     

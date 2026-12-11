@@ -11,9 +11,8 @@ POSTGRES_PASSWORD = os.getenv("POSTGRES_PASSWORD")
 POSTGRES_HOST = os.getenv("POSTGRES_HOST")
 POSTGRES_PORT = os.getenv("POSTGRES_PORT")
 
-#base class 
-class Base(declarative_base()): 
-    pass
+#base class
+Base = declarative_base()
 
 
 

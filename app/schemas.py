@@ -1,4 +1,5 @@
-from pydantic import BaseModel, Field ,EmailStr
+from datetime import datetime
+from pydantic import BaseModel, Field, EmailStr
 
 class UserCreate(BaseModel):
     email: EmailStr
@@ -10,16 +11,14 @@ class UserCreate(BaseModel):
     
 
 
-class UserResponse(BaseModel): 
+class UserResponse(BaseModel):
     id: int
     email: EmailStr
     username: str
-    created_at: str
-    updated_at: str
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
 
-    class Config:
-        orm_mode = True
-        from_attributes = True 
+    model_config = {"from_attributes": True}
         
 class UserUpdate(BaseModel): 
     email: EmailStr | None = None
