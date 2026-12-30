@@ -4,7 +4,12 @@ from alembic import context
 
 from dotenv import load_dotenv 
 import os 
-load_dotenv()  
+load_dotenv()
+
+
+config = context.config
+config.set_main_option("sqlalchemy.url", os.getenv("DATABASE_URL")) 
+  
 
 
 
