@@ -9,6 +9,9 @@ load_dotenv()
 
 
 
+
+
+
 from app.database import Base, engine, get_database_url 
 from app.models import User  # noqa: F401 
 
@@ -45,7 +48,7 @@ def run_migrations_offline() -> None:
     script output.
 
     """
-    url = str(get_database_url())
+    url = str(get_database_url(os.getenv("DATABASE_URL")))
     context.configure(
         url=url,
         target_metadata=target_metadata,
