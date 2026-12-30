@@ -2,6 +2,10 @@ from logging.config import fileConfig
 
 from alembic import context
 
+from dotenv import load_dotenv 
+import os 
+load_dotenv()  
+
 
 
 
