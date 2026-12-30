@@ -1,4 +1,4 @@
-##CRUD application for MLOps project
+
 
 import hashlib
 import os
