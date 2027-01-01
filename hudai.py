@@ -1,5 +1,8 @@
-def get_notes(): 
-    notes = db.note.find() 
+#understand the async 
+
+
+async def get_notes():
+    notes = db.note.find()
     return list(notes) 
 
 
